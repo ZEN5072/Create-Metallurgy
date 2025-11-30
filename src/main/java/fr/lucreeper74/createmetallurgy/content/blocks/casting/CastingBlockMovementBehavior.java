@@ -31,8 +31,8 @@ public class CastingBlockMovementBehavior implements MovementBehaviour {
                 dump(context, facingVec);
         }
 
-        if (context.world.isClientSide) {
-            BlockEntity be = context.contraption.presentBlockEntities.get(context.localPos);
+        if (context.contraption.entity.level().isClientSide) {
+            BlockEntity be = context.contraption.getBlockEntityClientSide(context.localPos);
             if (be instanceof CastingBlockEntity castingBE) {
                 castingBE.inputTank.getFluidLevel().tickChaser();
             }
@@ -55,9 +55,12 @@ public class CastingBlockMovementBehavior implements MovementBehaviour {
             }
             context.blockEntityData.put(key, itemStackHandler.serializeNBT());
         });
-        BlockEntity blockEntity = context.contraption.presentBlockEntities.get(context.localPos);
-        if (blockEntity instanceof CastingBlockEntity castingBE)
-            castingBE.readOnlyItems(context.blockEntityData);
+        // FIXME: Why are we setting client-side data here?
+        if (context.contraption.entity.level().isClientSide) {
+            BlockEntity blockEntity = context.contraption.getBlockEntityClientSide(context.localPos);
+            if (blockEntity instanceof CastingBlockEntity castingBE)
+                castingBE.readOnlyItems(context.blockEntityData);
+        }
         context.temporaryData = false; // did already dump, so can't any more
     }
 }
